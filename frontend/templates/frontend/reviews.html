@@ -1,0 +1,137 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Отзывы - Школьная столовая{% endblock %}
+
+{% block sidebar %}
+<ul class="nav flex-column">
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_menu' %}">
+            <i class="bi bi-calendar-week"></i> Меню
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_payments' %}">
+            <i class="bi bi-wallet2"></i> Платежи
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_meals' %}">
+            <i class="bi bi-clipboard-check"></i> История
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link active" href="{% url 'student_reviews' %}">
+            <i class="bi bi-star"></i> Отзывы
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_profile' %}">
+            <i class="bi bi-person"></i> Профиль
+        </a>
+    </li>
+</ul>
+{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h2 class="mb-4">
+        <i class="bi bi-star"></i> Отзывы о блюдах
+    </h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Оставить отзыв</h5>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label">Блюдо</label>
+                    <select name="dish_id" class="form-select" required>
+                        <option value="">Выберите блюдо</option>
+                        {% for dish in available_dishes %}
+                            <option value="{{ dish.id }}">{{ dish.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Оценка</label>
+                    <div class="rating-input">
+                        {% for i in "12345" %}
+                            <input type="radio" name="rating" id="rating{{ i }}" value="{{ i }}" required>
+                            <label for="rating{{ i }}">
+                                <i class="bi bi-star-fill"></i>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Комментарий (необязательно)</label>
+                    <textarea name="text" class="form-control" rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-send"></i> Отправить отзыв
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">Мои отзывы</h5>
+        </div>
+        <div class="card-body">
+            {% for review in my_reviews %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h6 class="mb-1">{{ review.dish.name }}</h6>
+                            <div class="text-warning">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <small class="text-muted">{{ review.created_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+                    {% if review.text %}
+                        <p class="text-muted mb-0">{{ review.text }}</p>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="text-muted text-center">Вы ещё не оставляли отзывов</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.rating-input {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 5px;
+}
+.rating-input input[type="radio"] {
+    display: none;
+}
+.rating-input label {
+    font-size: 2rem;
+    color: #ddd;
+    cursor: pointer;
+}
+.rating-input input[type="radio"]:checked ~ label,
+.rating-input label:hover,
+.rating-input label:hover ~ label {
+    color: #ffc107;
+}
+</style>
+{% endblock %}

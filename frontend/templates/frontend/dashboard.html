@@ -1,0 +1,108 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Панель повара - Школьная столовая{% endblock %}
+
+{% block sidebar %}
+<ul class="nav flex-column">
+    <li class="nav-item">
+        <a class="nav-link active" href="{% url 'cook_dashboard' %}">
+            <i class="bi bi-speedometer2"></i> Панель
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'cook_servings' %}">
+            <i class="bi bi-people"></i> Выдача
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'cook_menu_plan' %}">
+            <i class="bi bi-calendar-plus"></i> Планирование
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'cook_inventory' %}">
+            <i class="bi bi-box-seam"></i> Склад
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'cook_procurement' %}">
+            <i class="bi bi-cart"></i> Закупки
+        </a>
+    </li>
+</ul>
+{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h2 class="mb-4">
+        <i class="bi bi-speedometer2"></i> Панель повара
+    </h2>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm bg-warning text-dark">
+                <div class="card-body text-center">
+                    <h1 class="display-3">{{ marked_count }}</h1>
+                    <p class="mb-0">Ожидают выдачи</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm bg-success text-white">
+                <div class="card-body text-center">
+                    <h1 class="display-3">{{ issued_count }}</h1>
+                    <p class="mb-0">Уже получили</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Меню на сегодня ({{ today|date:"d.m.Y" }})</h5>
+        </div>
+        <div class="card-body">
+            {% for menu_day in todays_menu %}
+                <div class="mb-4">
+                    <h5>
+                        {% if menu_day.meal_type == 'BREAKFAST' %}
+                            <i class="bi bi-sunrise"></i> Завтрак
+                        {% else %}
+                            <i class="bi bi-sun"></i> Обед
+                        {% endif %}
+                        - {{ menu_day.meal_price }} ₽
+                    </h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Блюдо</th>
+                                    <th>Запланировано</th>
+                                    <th>Приготовлено</th>
+                                    <th>Выдано</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in menu_day.items.all %}
+                                    <tr>
+                                        <td>{{ item.dish.name }}</td>
+                                        <td>{{ item.planned_portions }}</td>
+                                        <td>{{ item.cooked_portions }}</td>
+                                        <td>{{ item.issued_portions }}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">Нет блюд</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted">Меню на сегодня не добавлено</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

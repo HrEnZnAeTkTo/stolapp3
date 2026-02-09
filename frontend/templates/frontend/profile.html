@@ -1,0 +1,132 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Профиль - Школьная столовая{% endblock %}
+
+{% block sidebar %}
+<ul class="nav flex-column">
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_menu' %}">
+            <i class="bi bi-calendar-week"></i> Меню
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_payments' %}">
+            <i class="bi bi-wallet2"></i> Платежи
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_meals' %}">
+            <i class="bi bi-clipboard-check"></i> История
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_reviews' %}">
+            <i class="bi bi-star"></i> Отзывы
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link active" href="{% url 'student_profile' %}">
+            <i class="bi bi-person"></i> Профиль
+        </a>
+    </li>
+</ul>
+{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h2 class="mb-4">
+        <i class="bi bi-person"></i> Мой профиль
+    </h2>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Основная информация</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Имя пользователя</label>
+                            <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">ФИО</label>
+                            <input type="text" class="form-control" 
+                                   value="{{ user.get_full_name|default:'-' }}" disabled>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Класс</label>
+                            <input type="text" name="grade" class="form-control" 
+                                   value="{{ profile.grade }}" placeholder="Например: 9А">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Аллергены</label>
+                            <select name="allergens" class="form-select" multiple size="5">
+                                {% for allergen in all_allergens %}
+                                    <option value="{{ allergen.id }}" 
+                                            {% if allergen in profile.allergens.all %}selected{% endif %}>
+                                        {{ allergen.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Удерживайте Ctrl для выбора нескольких</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Предпочтения</label>
+                            <select name="preferences" class="form-select" multiple size="5">
+                                {% for preference in all_preferences %}
+                                    <option value="{{ preference.id }}"
+                                            {% if preference in profile.preferences.all %}selected{% endif %}>
+                                        {{ preference.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Удерживайте Ctrl для выбора нескольких</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Сохранить изменения
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Информация</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Текущие аллергены:</h6>
+                    <ul class="list-unstyled">
+                        {% for allergen in profile.allergens.all %}
+                            <li><i class="bi bi-exclamation-triangle text-danger"></i> {{ allergen.name }}</li>
+                        {% empty %}
+                            <li class="text-muted">Не указаны</li>
+                        {% endfor %}
+                    </ul>
+
+                    <hr>
+
+                    <h6>Пищевые предпочтения:</h6>
+                    <ul class="list-unstyled">
+                        {% for preference in profile.preferences.all %}
+                            <li><i class="bi bi-heart text-success"></i> {{ preference.name }}</li>
+                        {% empty %}
+                            <li class="text-muted">Не указаны</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

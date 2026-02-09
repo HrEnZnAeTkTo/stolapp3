@@ -1,0 +1,42 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Главная - Школьная столовая{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2 text-center">
+            <h1 class="display-4 mb-4">
+                <i class="bi bi-shop"></i> Школьная столовая
+            </h1>
+            <p class="lead mb-5">
+                Система управления питанием для учеников, поваров и администраторов
+            </p>
+
+            {% if not user.is_authenticated %}
+                <div class="card shadow-lg">
+                    <div class="card-body p-5">
+                        <h3 class="mb-4">Добро пожаловать!</h3>
+                        <p class="text-muted mb-4">
+                            Войдите в систему, чтобы получить доступ к своему личному кабинету
+                        </p>
+                        <a href="{% url 'login' %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i> Войти
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> 
+                    Перенаправление на вашу панель управления...
+                </div>
+                <script>
+                    setTimeout(function() {
+                        window.location.reload();
+                    }, 500);
+                </script>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

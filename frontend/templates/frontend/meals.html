@@ -1,0 +1,120 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}История - Школьная столовая{% endblock %}
+
+{% block sidebar %}
+<ul class="nav flex-column">
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_menu' %}">
+            <i class="bi bi-calendar-week"></i> Меню
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_payments' %}">
+            <i class="bi bi-wallet2"></i> Платежи
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link active" href="{% url 'student_meals' %}">
+            <i class="bi bi-clipboard-check"></i> История
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_reviews' %}">
+            <i class="bi bi-star"></i> Отзывы
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_profile' %}">
+            <i class="bi bi-person"></i> Профиль
+        </a>
+    </li>
+</ul>
+{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h2 class="mb-4">
+        <i class="bi bi-clipboard-check"></i> История получения питания
+    </h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Приём пищи</th>
+                            <th>Статус</th>
+                            <th>Источник оплаты</th>
+                            <th>Время отметки</th>
+                            <th>Время выдачи</th>
+                            <th>Выдал</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for serving in servings %}
+                            <tr>
+                                <td>{{ serving.date|date:"d.m.Y" }}</td>
+                                <td>
+                                    {% if serving.meal_type == 'BREAKFAST' %}
+                                        <i class="bi bi-sunrise"></i> Завтрак
+                                    {% else %}
+                                        <i class="bi bi-sun"></i> Обед
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if serving.status == 'MARKED_BY_STUDENT' %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-clock"></i> Ожидание
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle"></i> Получено
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if serving.payment %}
+                                        <span class="badge bg-primary">Разовая оплата</span>
+                                    {% elif serving.subscription_used %}
+                                        <span class="badge bg-success">Абонемент</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if serving.marked_at %}
+                                        {{ serving.marked_at|date:"H:i" }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if serving.issued_at %}
+                                        {{ serving.issued_at|date:"H:i" }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if serving.issued_by %}
+                                        {{ serving.issued_by.get_full_name|default:serving.issued_by.username }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">Нет данных о получении питания</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Платежи - Школьная столовая{% endblock %}
+
+{% block sidebar %}
+<ul class="nav flex-column">
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_menu' %}">
+            <i class="bi bi-calendar-week"></i> Меню
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link active" href="{% url 'student_payments' %}">
+            <i class="bi bi-wallet2"></i> Платежи
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_meals' %}">
+            <i class="bi bi-clipboard-check"></i> История
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_reviews' %}">
+            <i class="bi bi-star"></i> Отзывы
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'student_profile' %}">
+            <i class="bi bi-person"></i> Профиль
+        </a>
+    </li>
+</ul>
+{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h2 class="mb-4">
+        <i class="bi bi-wallet2"></i> Управление балансом
+    </h2>
+
+    <!-- Абонемент -->
+    {% if subscription %}
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-ticket-perforated"></i> Абонемент
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h3 class="mb-0">{{ subscription.meals_left }} приёмов</h3>
+                        <p class="text-muted mb-0">Осталось на абонементе</p>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <span class="badge {% if subscription.is_active %}bg-success{% else %}bg-secondary{% endif %} fs-6">
+                            {% if subscription.is_active %}Активен{% else %}Неактивен{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Формы оплаты -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Разовая оплата</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="payment_type" value="ONE_TIME">
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Дата</label>
+                            <input type="date" name="for_date" class="form-control" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Приём пищи</label>
+                            <select name="meal_type" class="form-select" required>
+                                <option value="BREAKFAST">Завтрак</option>
+                                <option value="LUNCH">Обед</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Сумма, ₽</label>
+                            <input type="number" name="amount" class="form-control" step="0.01" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-cash"></i> Оплатить
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Пополнение абонемента</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="payment_type" value="SUBSCRIPTION">
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Количество приёмов</label>
+                            <input type="number" name="meals_count" class="form-control" min="1" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Сумма, ₽</label>
+                            <input type="number" name="amount" class="form-control" step="0.01" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-ticket-perforated"></i> Пополнить
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- История платежей -->
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="bi bi-clock-history"></i> История платежей
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Тип</th>
+                            <th>Для чего</th>
+                            <th>Сумма</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                            <tr>
+                                <td>{{ payment.created_at|date:"d.m.Y H:i" }}</td>
+                                <td>
+                                    {% if payment.payment_type == 'ONE_TIME' %}
+                                        <span class="badge bg-primary">Разовая</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Абонемент</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if payment.payment_type == 'ONE_TIME' %}
+                                        {{ payment.for_date|date:"d.m.Y" }} / 
+                                        {% if payment.meal_type == 'BREAKFAST' %}Завтрак{% else %}Обед{% endif %}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ payment.amount }} ₽</strong></td>
+                                <td>
+                                    {% if payment.status == 'PAID' %}
+                                        <span class="badge bg-success">Оплачено</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Отменено</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">Нет платежей</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
