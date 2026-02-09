@@ -4,8 +4,6 @@ from django.conf import settings
 from django.db import models
 from django.db.models import UniqueConstraint
 
-# Create your models here.
-# WORK IN PROGRESS (Alpha version)
 
 class MealType(models.TextChoices):
     BREAKFAST = "BREAKFAST", "Завтрак"
@@ -120,12 +118,14 @@ class MealServing(models.Model):
     def __str__(self) -> str:
         return f"{self.student} {self.date} {self.meal_type} {self.status}"
 
+
 class DishReview(models.Model):
     student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="dish_reviews")
     dish = models.ForeignKey(Dish, on_delete=models.CASCADE, related_name="reviews")
     rating = models.PositiveSmallIntegerField()
     text = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
 
 class Unit(models.TextChoices):
     PCS = "PCS", "шт"

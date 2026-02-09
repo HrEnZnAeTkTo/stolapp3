@@ -20,21 +20,14 @@
                         <p class="text-muted mb-4">
                             Войдите в систему, чтобы получить доступ к своему личному кабинету
                         </p>
-                        <a href="{% url 'login' %}" class="btn btn-primary btn-lg">
+                        <a href="{% url 'login' %}" class="btn btn-primary btn-lg me-2">
                             <i class="bi bi-box-arrow-in-right"></i> Войти
+                        </a>
+                        <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-person-plus"></i> Регистрация
                         </a>
                     </div>
                 </div>
-            {% else %}
-                <div class="alert alert-info">
-                    <i class="bi bi-info-circle"></i> 
-                    Перенаправление на вашу панель управления...
-                </div>
-                <script>
-                    setTimeout(function() {
-                        window.location.reload();
-                    }, 500);
-                </script>
             {% endif %}
         </div>
     </div>

@@ -2,8 +2,6 @@ from django.contrib import admin
 from .models import Dish, MenuDay, MenuItem, Payment, Subscription, MealServing
 
 
-# Register your models here.
-
 @admin.register(Dish)
 class DishAdmin(admin.ModelAdmin):
     search_fields = ("name",)

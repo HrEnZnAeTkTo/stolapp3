@@ -19,3 +19,9 @@ class StudentProfileAdmin(admin.ModelAdmin):
     search_fields = ("user__username", "user__first_name", "user__last_name", "grade")
     list_filter = ("grade",)
     filter_horizontal = ("allergens", "preferences")
+
+
+@admin.register(CookProfile)
+class CookProfileAdmin(admin.ModelAdmin):
+    list_display = ("user",)
+    search_fields = ("user__username", "user__last_name", "user__first_name")

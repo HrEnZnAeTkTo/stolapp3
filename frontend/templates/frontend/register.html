@@ -1,0 +1,60 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Регистрация - Школьная столовая{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <h3 class="text-center mb-4">
+                        <i class="bi bi-person-plus"></i> Регистрация
+                    </h3>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-danger">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="id_username" class="form-label">Имя пользователя</label>
+                            <input type="text" class="form-control" id="id_username" name="username" value="{{ username|default:'' }}" required autofocus>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="id_last_name" class="form-label">Фамилия</label>
+                                <input type="text" class="form-control" id="id_last_name" name="last_name" value="{{ last_name|default:'' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_first_name" class="form-label">Имя</label>
+                                <input type="text" class="form-control" id="id_first_name" name="first_name" value="{{ first_name|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_grade" class="form-label">Класс</label>
+                            <input type="text" class="form-control" id="id_grade" name="grade" value="{{ grade|default:'' }}" placeholder="Например: 9А">
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_password" class="form-label">Пароль</label>
+                            <input type="password" class="form-control" id="id_password" name="password" required>
+                            <small class="text-muted">Минимум 8 символов</small>
+                        </div>
+                        <div class="mb-4">
+                            <label for="id_password2" class="form-label">Повторите пароль</label>
+                            <input type="password" class="form-control" id="id_password2" name="password2" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mb-3">Зарегистрироваться</button>
+                        <div class="text-center">
+                            <a href="{% url 'login' %}">Уже есть аккаунт? Войти</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

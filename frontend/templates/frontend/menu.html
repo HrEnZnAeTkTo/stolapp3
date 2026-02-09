@@ -79,12 +79,15 @@
                                             <li class="text-muted">Меню не заполнено</li>
                                         {% endfor %}
                                     </ul>
+
                                     {% if date >= today %}
-                                        <button class="btn btn-sm btn-primary mark-meal-btn" 
-                                                data-date="{{ date|date:'Y-m-d' }}" 
-                                                data-meal-type="{{ meal_type }}">
-                                            <i class="bi bi-check-circle"></i> Отметиться
-                                        </button>
+                                        <div class="meal-action-area"
+                                             data-date="{{ date|date:'Y-m-d' }}"
+                                             data-type="{{ meal_type }}">
+                                            <button class="btn btn-sm btn-primary mark-meal-btn">
+                                                Загрузка...
+                                            </button>
+                                        </div>
                                     {% endif %}
                                 </div>
                             </div>
@@ -99,46 +102,108 @@
         </div>
     {% endfor %}
 </div>
+
+<script>
+    // Создаем объект с существующими записями
+    const myServings = {
+        {% for key, val in servings_map.items %}
+            "{{ key.0|date:'Y-m-d' }}_{{ key.1 }}": true,
+        {% endfor %}
+    };
+</script>
 {% endblock %}
 
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.mark-meal-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const date = this.dataset.date;
-            const mealType = this.dataset.mealType;
-            const button = this;
-            
-            if (!confirm('Отметиться на получение питания?')) {
-                return;
-            }
-            
+    // Рендерим кнопки
+    document.querySelectorAll('.meal-action-area').forEach(area => {
+        const date = area.dataset.date;
+        const type = area.dataset.type;
+        const key = `${date}_${type}`;
+
+        if (myServings[key]) {
+            // Уже записан - кнопка ОТМЕНИТЬ
+            area.innerHTML = `
+                <button class="btn btn-sm btn-danger unmark-meal-btn"
+                        data-date="${date}" data-meal-type="${type}">
+                    <i class="bi bi-x-circle"></i> Отменить
+                </button>
+                <span class="text-success ms-2"><small><i class="bi bi-check-circle"></i> Записан</small></span>
+            `;
+        } else {
+            // Не записан - кнопка ЗАПИСАТЬСЯ
+            area.innerHTML = `
+                <button class="btn btn-sm btn-primary mark-meal-btn"
+                        data-date="${date}" data-meal-type="${type}">
+                    <i class="bi bi-check-circle"></i> Отметиться
+                </button>
+            `;
+        }
+    });
+
+    // Делегирование событий (так как мы меняем HTML динамически)
+    document.body.addEventListener('click', function(e) {
+        // ОБРАБОТКА "ОТМЕТИТЬСЯ"
+        if (e.target.closest('.mark-meal-btn')) {
+            const btn = e.target.closest('.mark-meal-btn');
+            const date = btn.dataset.date;
+            const mealType = btn.dataset.mealType;
+
+            if (!confirm('Отметиться на получение питания?')) return;
+
             fetch("{% url 'student_mark_meal' %}", {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': '{{ csrf_token }}'
-                },
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': '{{ csrf_token }}' },
                 body: `date=${date}&meal_type=${mealType}`
             })
-            .then(response => response.json())
+            .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    button.classList.remove('btn-primary');
-                    button.classList.add('btn-success');
-                    button.innerHTML = '<i class="bi bi-check-circle-fill"></i> Отмечено';
-                    button.disabled = true;
-                    alert('Вы успешно отметились!');
+                    // Обновляем UI на "Отменить"
+                    const area = btn.parentElement;
+                    area.innerHTML = `
+                        <button class="btn btn-sm btn-danger unmark-meal-btn"
+                                data-date="${date}" data-meal-type="${mealType}">
+                            <i class="bi bi-x-circle"></i> Отменить
+                        </button>
+                        <span class="text-success ms-2"><small><i class="bi bi-check-circle"></i> Записан</small></span>
+                    `;
                 } else {
                     alert('Ошибка: ' + data.error);
                 }
-            })
-            .catch(error => {
-                alert('Ошибка при отметке');
-                console.error(error);
             });
-        });
+        }
+
+        // ОБРАБОТКА "ОТМЕНИТЬ"
+        if (e.target.closest('.unmark-meal-btn')) {
+            const btn = e.target.closest('.unmark-meal-btn');
+            const date = btn.dataset.date;
+            const mealType = btn.dataset.mealType;
+
+            if (!confirm('Отменить запись? Средства/поездка вернутся.')) return;
+
+            fetch("{% url 'student_unmark_meal' %}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: `date=${date}&meal_type=${mealType}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Обновляем UI на "Отметиться"
+                    const area = btn.parentElement;
+                    area.innerHTML = `
+                        <button class="btn btn-sm btn-primary mark-meal-btn"
+                                data-date="${date}" data-meal-type="${mealType}">
+                            <i class="bi bi-check-circle"></i> Отметиться
+                        </button>
+                    `;
+                } else {
+                    alert('Ошибка: ' + data.error);
+                }
+            });
+        }
     });
 });
 </script>

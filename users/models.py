@@ -50,3 +50,17 @@ class StudentProfile(models.Model):
 
     def __str__(self):
         return f'Профиль ученика: {self.user.username}'
+
+
+class CookProfile(models.Model):
+    """Профиль повара"""
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='cook_profile',
+        unique=True
+    )
+    # Можно добавить дополнительные поля (например, разряд, цех), если потребуется
+
+    def __str__(self):
+        return f'Повар: {self.user.get_full_name() or self.user.username}'

@@ -73,13 +73,14 @@
                         - {{ menu_day.meal_price }} ₽
                     </h5>
                     <div class="table-responsive">
-                        <table class="table table-sm">
+                        <table class="table table-sm align-middle">
                             <thead>
                                 <tr>
                                     <th>Блюдо</th>
                                     <th>Запланировано</th>
                                     <th>Приготовлено</th>
                                     <th>Выдано</th>
+                                    <th>Действие</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -89,10 +90,19 @@
                                         <td>{{ item.planned_portions }}</td>
                                         <td>{{ item.cooked_portions }}</td>
                                         <td>{{ item.issued_portions }}</td>
+                                        <td>
+                                            <form method="post" class="d-flex gap-2">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="add_cooked">
+                                                <input type="hidden" name="item_id" value="{{ item.id }}">
+                                                <input type="number" name="amount" class="form-control form-control-sm" style="width: 70px;" value="10" min="1">
+                                                <button type="submit" class="btn btn-sm btn-outline-success">+</button>
+                                            </form>
+                                        </td>
                                     </tr>
                                 {% empty %}
                                     <tr>
-                                        <td colspan="4" class="text-center text-muted">Нет блюд</td>
+                                        <td colspan="5" class="text-center text-muted">Нет блюд</td>
                                     </tr>
                                 {% endfor %}
                             </tbody>

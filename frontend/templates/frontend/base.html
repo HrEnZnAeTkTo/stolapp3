@@ -25,7 +25,6 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Навигация -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container-fluid">
             <a class="navbar-brand" href="{% url 'index' %}">
@@ -46,7 +45,14 @@
                                     <li><a class="dropdown-item" href="{% url 'student_profile' %}">Мой профиль</a></li>
                                 {% endif %}
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{% url 'logout' %}">Выход</a></li>
+                                <li>
+                                    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item" style="cursor: pointer;">
+                                            Выход
+                                        </button>
+                                    </form>
+                                </li>
                             </ul>
                         </li>
                     {% else %}
@@ -64,7 +70,6 @@
     <div class="container-fluid">
         <div class="row">
             {% if user.is_authenticated %}
-                <!-- Боковая панель -->
                 <nav class="col-md-2 d-md-block sidebar">
                     <div class="position-sticky pt-3">
                         {% block sidebar %}
@@ -79,7 +84,6 @@
                     </div>
                 </nav>
 
-                <!-- Основной контент -->
                 <main class="col-md-10 ms-sm-auto px-md-4">
             {% else %}
                 <main class="col-12">
